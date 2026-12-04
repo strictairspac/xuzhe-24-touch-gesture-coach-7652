@@ -12,7 +12,7 @@ export function evaluate(items: Item[], parameters: Parameters): Result {
   const count = Math.round(bounded(parameters.samples, 8, 48, 25))
   const findings: Result['findings'] = []
   const marks: Result['plot']['marks'] = []
-  const pairs: Array<{ label: string; score: number; ok: boolean; trace: Point[]; reference: Point[] }> = []
+  const pairs: Array<{ id: string; label: string; score: number; ok: boolean; trace: Point[]; reference: Point[] }> = []
   let passed = 0
   for (const item of items) {
     const gesture = String(item.values.gesture)
@@ -30,15 +30,17 @@ export function evaluate(items: Item[], parameters: Parameters): Result {
     if (ok) passed++
     const follow = tooShort ? `需划足 ${minRoute} 格` : !ok ? '从起点重练方向与转折' : '可以进入下一项'
     findings.push({ id: item.id, title: item.name, detail: `${gesture} · 行程 ${length} 格 · 方向 ${(result.direction * 100).toFixed(0)}% · ${follow}`, value: `${score} 分`, tone: ok ? 'good' : 'warn' })
-    marks.push({ label: item.name, value: score, limit: threshold, group: ok ? '已通过' : '需重练' })
-    pairs.push({ label: item.name, score, ok, trace: result.samples, reference })
+    marks.push({ label: item.name, value: score, limit: threshold, group: ok ? '已通过' : '需重练', ownerId: item.id })
+    pairs.push({ id: item.id, label: item.name, score, ok, trace: result.samples, reference })
   }
   const preview = [...pairs].sort((a, b) => Number(a.ok) - Number(b.ok) || a.score - b.score)[0]
   const retry = items.length - passed
   const average = pairs.length ? pairs.reduce((sum, row) => sum + row.score, 0) / pairs.length : 0
+  const stats = { total: items.length, passed, retry, average: Number(average.toFixed(1)), invalid: items.length - pairs.length }
   return {
     headline: !items.length ? '还没有手势实录' : retry ? `${retry} 笔需要重练` : '本组手势均达标',
     summary: `采用 ${count} 点等距重采样，合格分 ${threshold}，行程至少 ${minRoute} 格。`,
+    stats,
     metrics: [
       { label: '课卡通过', value: `${passed} / ${items.length}`, detail: '分值和行程同时达线' },
       { label: '实录均分', value: pairs.length ? average.toFixed(1) : '—', detail: '仅纳入触点格式有效的轨迹' },
@@ -50,8 +52,8 @@ export function evaluate(items: Item[], parameters: Parameters): Result {
       layout: preview ? {
         width: 100, height: 100,
         paths: [
-          { points: preview.reference.map(point => [point.x, point.y]), tone: 'neutral' },
-          { points: preview.trace.map(point => [point.x, point.y]), tone: preview.ok ? 'good' : 'warn' },
+          { points: preview.reference.map(point => [point.x, point.y] as [number, number]), tone: 'neutral' },
+          { points: preview.trace.map(point => [point.x, point.y] as [number, number]), tone: preview.ok ? 'good' : 'warn', ownerId: preview.id },
         ],
       } : undefined,
     },

@@ -1,0 +1,32 @@
+/* 撤回清理与交接凭证相关样式 */
+.purge-panel { margin-bottom: 20px; }
+.purge-panel .actions h2 { margin-bottom: 0; }
+.purge-hint { margin: 10px 0 14px; font-size: 13px; max-width: 92ch; }
+.purge-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.purge-job { border: 1px solid var(--line); background: var(--bg); padding: 13px 16px; display: grid; gap: 6px; }
+.purge-job.is-done { border-color: color-mix(in oklch, var(--good) 38%, var(--line)); }
+.purge-job.is-failed { border-color: color-mix(in oklch, var(--warn) 55%, var(--line)); background: color-mix(in oklch, var(--warn) 7%, var(--bg)); }
+.purge-job.is-pending { border-style: dashed; }
+.purge-job-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.purge-job-head strong { font-size: 14px; overflow-wrap: anywhere; }
+.purge-meta { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.purge-retry-row { margin-top: 4px; }
+.purge-notice { margin: 10px 0 0; padding: 9px 12px; font-size: 13px; border-left: 3px solid var(--good); background: color-mix(in oklch, var(--good) 9%, var(--panel)); color: var(--fg); }
+.notice-ok { margin: 0 0 16px; padding: 11px 15px; font-size: 14px; color: var(--good); border: 1px solid color-mix(in oklch, var(--good) 40%, var(--line)); background: color-mix(in oklch, var(--good) 8%, var(--panel)); }
+.receipt-card { margin: 12px 0; padding: 13px 16px; border: 1px solid color-mix(in oklch, var(--accent) 35%, var(--line)); background: var(--panel-strong); display: grid; gap: 4px; }
+.receipt-card .receipt-count { margin: 0; font-size: 15px; color: var(--fg); }
+.receipt-card .receipt-count strong { font: 600 22px var(--code); color: var(--accent); margin: 0 2px; }
+.receipt-card .receipt-conclusion { margin: 0; font-weight: 600; color: var(--fg); }
+.receipt-card small { font-size: 12px; }
+.run-purge-tag { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 2px; margin-top: 2px; width: fit-content; }
+.run-purge-tag.is-done { color: var(--good); background: color-mix(in oklch, var(--good) 12%, var(--panel)); }
+.run-purge-tag.is-blocked { color: var(--warn); background: color-mix(in oklch, var(--warn) 12%, var(--panel)); }
+.row-actions { white-space: nowrap; }
+.withdraw-cell { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.row-withdraw-error { margin: 0; max-width: 240px; white-space: normal; }
+.app-button.withdraw-button { color: var(--warn) !important; border-color: color-mix(in oklch, var(--warn) 45%, var(--line)) !important; }
+.withdraw-warning { margin: 10px 0 0; font-size: 12.5px; color: var(--warn); }
+.handoff-grid { align-items: start; }
+@media (max-width: 720px) {
+  .purge-job { padding: 11px 12px; }
+}

@@ -5,10 +5,9 @@ import { Button } from '../library'
 import TracePad from './TracePad'
 import FieldInput from './FieldInput'
 
-type Props = { source: Item; onSave: (item: Item) => string; onRemove: (id: string) => string; onClose: () => void }
-export default function RecordEditor({ source, onSave, onRemove, onClose }: Props) {
+type Props = { source: Item; onSave: (item: Item) => string; onWithdraw: (id: string) => string; onClose: () => void }
+export default function RecordEditor({ source, onSave, onWithdraw, onClose }: Props) {
   const [item, setItem] = useState(() => ({ ...source, values: { ...source.values } }))
-  const [confirm, setConfirm] = useState(false)
   const [error, setError] = useState('')
   const dialog = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -17,6 +16,11 @@ export default function RecordEditor({ source, onSave, onRemove, onClose }: Prop
     return () => previous?.focus()
   }, [])
   function finish(message: string) {
+    if (message) setError(message)
+    else onClose()
+  }
+  function confirmWithdraw() {
+    const message = onWithdraw(item.id)
     if (message) setError(message)
     else onClose()
   }
@@ -33,8 +37,9 @@ export default function RecordEditor({ source, onSave, onRemove, onClose }: Prop
         <label className="field"><span>备注</span><textarea rows={2} value={item.note} onChange={event => setItem({ ...item, note: event.target.value })} /></label>
         {error && <p role="alert" className="feedback">{error}</p>}
         <div className="actions action-row"><Button primary type="submit">保存记录</Button>
-          {source.id && <Button onClick={() => confirm ? finish(onRemove(item.id)) : setConfirm(true)}>{confirm ? '确认删除' : '删除记录'}</Button>}
+          {source.id && <Button className="withdraw-button" data-testid="editor-withdraw" onClick={confirmWithdraw}>撤回实录</Button>}
         </div>
+        {source.id && <p className="withdraw-warning" role="note">撤回后将彻底清除这笔实录的名称、分数与轨迹；涉及它的交接在清理完成前暂停签发与导出，已签交接保留当时的达标笔数和结论。清理进度可在「教练交接」页查看，失败可重试。</p>}
       </form>
     </section>
   </div>

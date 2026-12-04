@@ -15,13 +15,25 @@ export default function Records() {
   const [query, setQuery] = useState('')
   const [group, setGroup] = useState('')
   const [edited, setEdited] = useState<Item>()
+  const [notice, setNotice] = useState('')
   const editable = role === 'operator'
   const visible = matchingRecords(items, query, group)
 
+  function handleWithdraw(id: string) {
+    const message = workspace.withdraw(id)
+    if (message) {
+      setNotice('')
+      return message
+    }
+    setNotice('实录已撤回：名称、分数与轨迹已彻底清除，可在「' + meta.modules[3] + '」页查看清理是否完成。')
+    return ''
+  }
+
   return <main>
-    <SectionHead title={meta.modules[1]} hint="筛选本批资料。演算可直接引用这里的记录。">
+    <SectionHead title={meta.modules[1]} hint="筛选本批资料。演算可直接引用这里的记录；撤回后会清除该笔的名称、分数与轨迹。">
       {editable && <Button primary onClick={() => setEdited(emptyRecord(fields))}>新增记录</Button>}
     </SectionHead>
+    {notice && <p className="notice-ok" role="status" data-testid="withdraw-notice">{notice}</p>}
     <section className="panel">
       <div className="filters">
         <label className="field"><span>搜索记录</span><input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="名称、分组、备注或字段值" /></label>
@@ -29,8 +41,9 @@ export default function Records() {
           {groupNames(items).map(name => <option key={name}>{name}</option>)}</select></label>
         <small>{visible.length} / {items.length} 条</small>
       </div>
-      <RecordTable items={visible} fields={fields} editable={editable} onEdit={setEdited} />
+      <RecordTable items={visible} fields={fields} editable={editable} onEdit={setEdited}
+        onWithdraw={handleWithdraw} onWithdrawn={() => setNotice('实录已撤回：名称、分数与轨迹已彻底清除，可在「' + meta.modules[3] + '」页查看清理是否完成。')} />
     </section>
-    {edited && editable && <RecordEditor source={edited} onSave={workspace.save} onRemove={workspace.remove} onClose={() => setEdited(undefined)} />}
+    {edited && editable && <RecordEditor source={edited} onSave={workspace.save} onWithdraw={handleWithdraw} onClose={() => setEdited(undefined)} />}
   </main>
 }
